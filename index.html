@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amshi Cafe | Premium QR Ordering</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Local Offline QR Generator Library (QRious) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gold: {
+                            DEFAULT: '#C5A880',
+                            light: '#E5D5C0',
+                            dark: '#9A7D56',
+                        },
+                        dark: {
+                            bg: '#050608',
+                            card: '#0F1115',
+                            accent: '#181B22'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050608;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C5A880;
+            border-radius: 3px;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Cinematic Parallax Zoom (Ken Burns) */
+        @keyframes kenburns {
+            0% { transform: scale(1.0); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1.0); }
+        }
+        .animate-kenburns {
+            animation: kenburns 35s ease-in-out infinite;
+        }
+        
+        /* Floating gold dust particles animation */
+        @keyframes float-particle {
+            0% { transform: translateY(100vh) translateX(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.7; }
+            90% { opacity: 0.7; }
+            100% { transform: translateY(-10vh) translateX(80px) rotate(360deg); opacity: 0; }
+        }
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #C5A880;
+            border-radius: 50%;
+            pointer-events: none;
+            box-shadow: 0 0 8px #C5A880, 0 0 12px #E5D5C0;
+            animation: float-particle linear infinite;
+        }
+
+        /* 3D Gilded Metallic Golden Text Effect */
+        .text-3d-gold {
+            font-family: 'Playfair Display', serif;
+            text-shadow: 
+                0 1px 0 #9A7D56,
+                0 2px 0 #8c714e,
+                0 3px 0 #7e6546,
+                0 4px 0 #70593e,
+                0 5px 0 #624d36,
+                0 0 5px rgba(0,0,0,0.5),
+                0 10px 10px rgba(0,0,0,0.3),
+                0 0 25px rgba(197,168,128,0.35);
+        }
+
+        /* 3D Perspective Tilt Hover Effect */
+        .card-3d {
+            perspective: 1000px;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.6s;
+        }
+        .card-3d:hover {
+            transform: translateY(-10px) rotateX(5deg) rotateY(-2deg);
+            box-shadow: 0 25px 45px rgba(197,168,128,0.18), 0 0 15px rgba(197,168,128,0.08);
+        }
+
+        /* --- CONTINUOUS FALLING FOOD PARTICLE VFX --- */
+        @keyframes falling-food {
+            0% {
+                transform: translateY(-120px) translateX(0) rotate(0deg) scale(0.7);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.85;
+            }
+            85% {
+                opacity: 0.85;
+            }
+            100% {
+                transform: translateY(110vh) translateX(60px) rotate(360deg) scale(1.1);
+                opacity: 0;
+            }
+        }
+        .falling-item {
+            position: absolute;
+            top: -100px;
+            pointer-events: none;
+            z-index: 15;
+            animation: falling-food linear infinite;
+            filter: drop-shadow(0 0 12px rgba(197, 168, 128, 0.45));
+        }
+
+        /* --- CHAI CUP STEAM/SMOKE ANIMATIONS --- */
+        @keyframes steam-rise {
+            0% { transform: translateY(0) scaleX(1); opacity: 0; }
+            15% { opacity: 0.6; }
+            50% { transform: translateY(-15px) scaleX(1.4) skewX(-5deg); opacity: 0.3; }
+            100% { transform: translateY(-35px) scaleX(1.8) skewX(5deg); opacity: 0; }
+        }
+        .steam-line-1 {
+            animation: steam-rise 4.5s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+        .steam-line-2 {
+            animation: steam-rise 3.8s ease-in-out infinite;
+            animation-delay: 1.2s;
+            transform-origin: bottom center;
+        }
+        .steam-line-3 {
+            animation: steam-rise 5s ease-in-out infinite;
+            animation-delay: 2.5s;
+            transform-origin: bottom center;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-dark-bg text-gray-200 font-sans antialiased min-h-screen">
+
+    <!-- TOP HEADER -->
+    <header class="fixed top-0 left-0 right-0 z-40 bg-[#050608]/75 backdrop-blur-xl border-b border-gold/10 px-4 py-3">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <!-- Single click Logo to unlock Admin panel safely -->
+            <div class="flex items-center gap-3 select-none cursor-pointer" onclick="promptAdminLogin()">
+                <div id="header-logo-container">
+                    <span id="text-logo" class="font-serif text-lg md:text-xl font-bold tracking-widest text-gold" title="Click to login as admin">
+                        AMSHI CAFE
+                    </span>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <!-- Table Number Badge (Customer QR Scan) -->
+                <div id="table-badge" class="hidden items-center gap-2 bg-gold/10 border border-gold/30 px-3 py-1 rounded-full text-xs font-semibold text-gold">
+                    <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>Table Number: <span id="table-number-val">-</span></span>
+                </div>
+                
+                <!-- Admin Lock Icon (Visible on Main Link, Hidden on Table QRs) -->
+                <button id="admin-lock-btn" onclick="promptAdminLogin()" class="hidden bg-dark-accent border border-gray-700 hover:border-gold p-2 rounded-lg text-gray-400 hover:text-gold transition-all duration-300 animate-pulse" title="Admin Login">
+                    <i class="fa-solid fa-lock text-sm"></i>
+                </button>
+
+                <!-- Admin Action Button (Shown after login) -->
+                <button id="admin-panel-btn" onclick="toggleAdminView()" class="hidden bg-gold text-dark-bg font-bold px-3 py-1.5 rounded-lg text-xs tracking-wide transition-all duration-300 shadow-lg shadow-gold/10">
+                    <i class="fa-solid fa-screwdriver-wrench mr-1"></i> Admin Panel
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CUSTOMER VIEW -->
+    <div id="customer-view" class="pt-16 pb-24">
+        <!-- HERO SECTION -->
+        <section class="relative min-h-[92vh] flex items-center justify-center overflow-hidden">
+            <!-- Animated Background Image Container -->
+            <div class="absolute inset-0 z-0">
+                <div class="w-full h-full bg-cover bg-center animate-kenburns" style="background-image: linear-gradient(rgba(5, 6, 8, 0.75), rgba(5, 6, 8, 0.95)), url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1600&auto=format&fit=crop&q=80');"></div>
+            </div>
+            
+            <div class="absolute inset-0 bg-gradient-to-t from-dark-bg via-transparent to-transparent z-10"></div>
+            
+            <!-- FLOATING GOLD PARTICLES (VFX OVERLAY) -->
+            <div class="absolute inset-0 pointer-events-none z-15 overflow-hidden">
+                <div class="particle" style="left: 10%; animation-delay: 0s; animation-duration: 16s;"></div>
+                <div class="particle" style="left: 25%; animation-delay: 4s; animation-duration: 22s;"></div>
+                <div class="particle" style="left: 45%; animation-delay: 2s; animation-duration: 18s;"></div>
+                <div class="particle" style="left: 65%; animation-delay: 8s; animation-duration: 26s;"></div>
+                <div class="particle" style="left: 80%; animation-delay: 5s; animation-duration: 15s;"></div>
+                <div class="particle" style="left: 95%; animation-delay: 11s; animation-duration: 20s;"></div>
+            </div>
+            
+            <!-- CONTINUOUS 3D FALLING FOOD ITEMS (VFX OVERLAY) -->
+            <div class="absolute inset-0 pointer-events-none z-15 overflow-hidden">
+                <!-- Pizza Slice 1 -->
+                <div class="falling-item" style="left: 8%; animation-delay: 0s; animation-duration: 12s;">
+                    <svg class="w-16 h-16" viewBox="0 0 100 100">
+                        <path d="M10 20 L50 85 L90 20 Z" fill="#D35400" />
+                        <path d="M15 23 L50 80 L85 23 Z" fill="#E67E22" />
+                        <path d="M20 25 L50 75 L80 25 Z" fill="#F1C40F" />
+                        <circle cx="45" cy="40" r="5" fill="#C0392B" />
+                        <circle cx="55" cy="55" r="4" fill="#C0392B" />
+                        <circle cx="35" cy="50" r="3.5" fill="#C0392B" />
+                        <circle cx="65" cy="35" r="4.5" fill="#C0392B" />
+                    </svg>
+                </div>
+                <!-- Gourmet Burger 1 -->
+                <div class="falling-item" style="left: 32%; animation-delay: 4s; animation-duration: 14s;">
+                    <svg class="w-16 h-16" viewBox="0 0 100 100">
+                        <path d="M15 45 C15 20, 85 25, 85 45 Z" fill="#E67E22" />
+                        <circle cx="35" cy="32" r="1.5" fill="#FFF" />
+                        <circle cx="50" cy="30" r="1.5" fill="#FFF" />
+                        <circle cx="65" cy="34" r="1.5" fill="#FFF" />
+                        <path d="M12 45 Q50 50 88 45" stroke="#2ECC71" stroke-width="5" stroke-linecap="round" fill="none" />
+                        <rect x="15" y="50" width="70" height="9" rx="3" fill="#7E5109" />
+                        <path d="M18 50 L82 50 L75 56 L25 56 Z" fill="#F1C40F" />
+                        <rect x="18" y="59" width="64" height="10" rx="3" fill="#D35400" />
+                    </svg>
+                </div>
+                <!-- Cold Coffee Drink 1 -->
+                <div class="falling-item" style="left: 58%; animation-delay: 2s; animation-duration: 11s;">
+                    <svg class="w-16 h-16" viewBox="0 0 100 100">
+                        <path d="M32 25 L38 75 C39 78, 61 78, 62 75 L68 25 Z" fill="#FFFFFF" opacity="0.15" />
+                        <path d="M33 35 L38 74 C39 77, 61 77, 62 74 L67 35 Z" fill="#A0522D" />
+                        <path d="M30 25 C30 10, 70 10, 70 25 Z" fill="#FFFFFF" opacity="0.3" />
+                        <line x1="50" y1="35" x2="65" y2="5" stroke="#F1C40F" stroke-width="4" stroke-linecap="round" />
+                        <rect x="42" y="42" width="10" height="10" rx="2" fill="#FFF" opacity="0.4" transform="rotate(15, 47, 47)" />
+                        <rect x="52" y="55" width="8" height="8" rx="2" fill="#FFF" opacity="0.4" transform="rotate(-10, 56, 59)" />
+                    </svg>
+                </div>
+                <!-- Cold Drink Can 1 -->
+                <div class="falling-item" style="left: 82%; animation-delay: 6s; animation-duration: 15s;">
+                    <svg class="w-16 h-16" viewBox="0 0 100 100">
+                        <rect x="30" y="25" width="40" height="55" rx="8" fill="#E74C3C" />
+                        <ellipse cx="50" cy="25" rx="20" ry="5" fill="#BDC3C7" />
+                        <ellipse cx="50" cy="27" rx="18" ry="4" fill="#7F8C8D" />
+                        <path d="M30 75 Q50 82 70 75 L70 80 Q50 85 30 80 Z" fill="#BDC3C7" />
+                        <path d="M30 50 Q50 60 70 45 L70 52 Q50 67 30 57 Z" fill="#FFFFFF" opacity="0.9" />
+                        <path d="M30 40 Q50 50 70 35 L70 42 Q50 57 30 47 Z" fill="#F1C40F" opacity="0.8" />
+                    </svg>
+                </div>
+            </div>
+            
+            <!-- Hero Content (Centered) -->
+            <div class="relative z-20 text-center px-4 max-w-4xl mx-auto space-y-6 flex flex-col items-center justify-center fade-in">
+                
+                <span class="text-gold uppercase tracking-[0.3em] font-semibold text-xs md:text-sm block">A Premium Culinary Space</span>
+                
+                <!-- LUXURIOUS 3D METALLIC GOLD TYPOGRAPHY (CENTERED) -->
+                <div class="space-y-1 select-none py-6">
+                    <h1 class="text-7xl md:text-9xl text-white font-extrabold leading-none tracking-tight text-3d-gold">
+                        AMSHI
+                    </h1>
+                    <div class="flex items-center justify-center gap-4">
+                        <div class="w-16 h-[1px] bg-gradient-to-r from-transparent to-gold"></div>
+                        <h2 class="font-serif text-3xl md:text-5xl text-gold font-light italic leading-none tracking-widest">
+                            Cafe
+                        </h2>
+                        <div class="w-16 h-[1px] bg-gradient-to-l from-transparent to-gold"></div>
+                    </div>
+                </div>
+
+                <!-- REALISTIC STREAMING CHAI CUP -->
+                <div class="w-24 h-24 mx-auto select-none flex items-end justify-center relative py-2">
+                    <svg viewBox="0 0 100 80" class="w-16 h-16 drop-shadow-[0_0_8px_rgba(197,168,128,0.25)]">
+                        <!-- Smoke/Steam Lines -->
+                        <g stroke="#FFFFFF" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.6">
+                            <path d="M42 35 Q38 25 44 15 T38 -5" class="steam-line-1"/>
+                            <path d="M50 35 Q46 22 52 10 T46 -10" class="steam-line-2"/>
+                            <path d="M58 35 Q54 28 60 18 T54 -2" class="steam-line-3"/>
+                        </g>
+                        <!-- Traditional Terracotta Kulhad/Cup -->
+                        <path d="M30 40 L35 70 C36 74, 64 74, 65 70 L70 40 Z" fill="#8d5538"/>
+                        <!-- Decorative Gold Ring on Cup -->
+                        <rect x="32" y="48" width="36" height="4" fill="#C5A880"/>
+                        <!-- Cup handle -->
+                        <path d="M70 45 Q80 50 70 58" fill="none" stroke="#8d5538" stroke-width="4" stroke-linecap="round"/>
+                        <!-- Tea surface -->
+                        <ellipse cx="50" cy="40" rx="20" ry="4" fill="#5c2e16"/>
+                    </svg>
+                </div>
+
+                <p class="text-gray-400 text-xs md:text-sm max-w-xl mx-auto leading-relaxed">
+                    Indulge in our exquisite gourmet menus. Select your favorites, customize your basket, and send your table order directly to our kitchen.
+                </p>
+                <div class="pt-2">
+                    <a href="#menu-section" class="bg-gradient-to-r from-gold to-gold-dark hover:from-gold-dark hover:to-gold text-dark-bg font-extrabold px-10 py-4 rounded-full shadow-lg shadow-gold/20 hover:shadow-gold/40 hover:scale-105 transition-all duration-300 inline-block text-xs uppercase tracking-widest border border-gold-light/20 active:scale-95">
+                        Explore Our Menu <i class="fa-solid fa-arrow-down ml-2 animate-bounce"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- MENU AND FILTERING -->
+        <main id="menu-section" class="max-w-7xl mx-auto px-4 py-12 space-y-12">
+            <!-- Live Search Bar with subtle glowing shadow -->
+            <div class="relative max-w-xl mx-auto">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400">
+                    <i class="fa-solid fa-magnifying-glass text-gold/80"></i>
+                </div>
+                <input 
+                    type="text" 
+                    id="search-input" 
+                    placeholder="Search momos, pizza, burger, mojito, or sandwiches..." 
+                    class="w-full bg-dark-card border border-gold/15 hover:border-gold/40 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30 text-white rounded-2xl py-4 pl-12 pr-4 transition-all duration-300 placeholder-gray-500 text-sm shadow-[0_0_20px_rgba(0,0,0,0.6)]"
+                    oninput="filterProducts()"
+                >
+            </div>
+
+            <!-- Scrollable Categories with beautiful gold selection borders -->
+            <div class="flex items-center gap-3 overflow-x-auto py-2 hide-scrollbar scroll-smooth">
+                <button onclick="selectCategory('All')" class="category-tab active flex-shrink-0 bg-gold text-dark-bg font-bold px-6 py-2.5 rounded-full text-xs tracking-wider uppercase transition-all duration-300 shadow-md">
+                    All Items
+                </button>
+                <div id="category-tabs" class="flex items-center gap-3"></div>
+            </div>
+
+            <!-- Menu Cards Grid -->
+            <div id="products-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+            
+            <div id="empty-search" class="hidden text-center py-16 space-y-4">
+                <i class="fa-regular fa-face-frown text-gold text-5xl"></i>
+                <h3 class="text-xl font-medium text-white">No dishes matched your search</h3>
+            </div>
+        </main>
+    </div>
+
+    <!-- MAIN ADMIN PANEL (HIDDEN FROM CUSTOMERS) -->
+    <div id="admin-view" class="hidden pt-24 pb-24 max-w-7xl mx-auto px-4 space-y-8 animate-fade-in">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between border-b border-gold/20 pb-6 gap-4">
+            <div>
+                <span class="text-xs text-gold font-bold uppercase tracking-widest flex items-center gap-2">
+                    <span id="cloud-status-indicator" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> 
+                    <span id="cloud-status-text">Master Menu Sync Connected</span>
+                </span>
+                <h1 class="font-serif text-3xl md:text-4xl text-white font-bold mt-1">Amshi Cafe Admin</h1>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="openProductModal()" class="bg-gold hover:bg-gold-dark text-dark-bg font-bold px-4 py-2.5 rounded-lg text-sm transition-all flex items-center gap-2 active:scale-95">
+                    <i class="fa-solid fa-plus"></i> Add New Dish
+                </button>
+                <button onclick="adminLogout()" class="bg-red-950/40 border border-red-500/30 hover:bg-red-500 hover:text-white text-red-400 px-4 py-2.5 rounded-lg text-sm transition-all active:scale-95">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </button>
+                <button onclick="toggleAdminView()" class="bg-dark-accent border border-gray-700 hover:border-gold text-gray-300 hover:text-gold px-4 py-2.5 rounded-lg text-sm transition-all active:scale-95">
+                    Exit Panel
+                </button>
+            </div>
+        </div>
+
+        <!-- BRANDING LOGO CONTROL SECTION -->
+        <div class="bg-dark-card border border-gold/10 p-6 rounded-2xl space-y-4 shadow-xl shadow-black/40">
+            <h3 class="font-serif text-lg text-gold flex items-center gap-2">
+                <i class="fa-solid fa-images"></i> Cafe Logo & Branding Control
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Option A: File Upload -->
+                <div class="space-y-1.5">
+                    <label class="text-xs text-gold uppercase tracking-wider font-semibold block">Option A: Upload Logo File (Saves on this Device)</label>
+                    <input type="file" id="admin-logo-file" accept="image/*" onchange="handleLogoUpload(event)" class="w-full bg-dark-accent border border-gray-700 focus:border-gold rounded-lg p-2 text-xs text-white file:bg-gold file:text-dark-bg file:border-none file:px-3 file:py-1 file:rounded-md file:text-[10px] file:font-bold file:cursor-pointer">
+                </div>
+                <!-- Option B: Image URL -->
+                <div class="space-y-1.5">
+                    <label class="text-xs text-gold uppercase tracking-wider font-semibold block">Option B: Logo Image URL (Auto-syncs via QR Codes)</label>
+                    <input type="url" id="admin-logo-url-input" placeholder="e.g. https://i.ibb.co/logo.png" oninput="handleLogoUrlInput(this.value)" class="w-full bg-dark-accent border border-gray-700 focus:border-gold focus:outline-none rounded-lg p-3 text-xs text-white">
+                </div>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-gray-800 flex-wrap gap-3">
+                <button onclick="removeLogo()" class="bg-red-950/40 border border-red-500/30 hover:bg-red-500 hover:text-white text-red-400 text-xs px-4 py-2 rounded-lg transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-trash-can"></i> Revert to Text Logo
+                </button>
+                <p class="text-[10px] text-gray-500 max-w-md">
+                    *Tip: ImgBB ya PostImages par logo upload karke Option B mein link dalein, taaki customers jab QR scan karein to unke phone par aapka custom logo automatic dikhne lage!
+                </p>
+            </div>
+        </div>
+
+        <div class="flex border-b border-gray-800 mb-8">
+            <button onclick="switchAdminTab('menu')" id="btn-admin-menu" class="admin-tab active border-b-2 border-gold text-gold font-semibold px-6 py-3 text-sm tracking-wide">
+                Menu Management
+            </button>
+            <button onclick="switchAdminTab('qr')" id="btn-admin-qr" class="admin-tab border-b-2 border-transparent text-gray-400 hover:text-white px-6 py-3 text-sm tracking-wide transition-all">
+                Table QR Codes
+            </button>
+        </div>
+
+        <!-- Admin: Menu Management -->
+        <div id="admin-menu-tab" class="space-y-6">
+            <div class="overflow-x-auto bg-dark-card rounded-2xl border border-gold/10 shadow-xl">
+                <table class="w-full text-left border-collapse min-w-[700px]">
+                    <thead>
+                        <tr class="border-b border-gold/10 bg-dark-accent text-gold text-xs uppercase tracking-wider">
+                            <th class="p-4">Dish Details</th>
+                            <th class="p-4">Category</th>
+                            <th class="p-4">Dietary Type</th>
+                            <th class="p-4 text-right">Price</th>
+                            <th class="p-4 text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-table-body" class="divide-y divide-gray-800 text-sm"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Admin: Table QRs -->
+        <div id="admin-qr-tab" class="hidden space-y-6">
+            <div class="bg-dark-accent border border-gold/10 p-5 rounded-2xl">
+                <h3 class="font-serif text-lg text-gold mb-2"><i class="fa-solid fa-circle-info mr-2"></i>Table QR System</h3>
+                <p class="text-sm text-gray-400">
+                    Aap jab bhi koi dish add ya edit karenge, to dynamic link automatic QR code ke andar save ho jayega. Customers ke scan karne par automatic naya dish aur price unke phone par load ho jayega.
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="qr-codes-grid"></div>
+        </div>
+    </div>
+
+    <!-- FLOATING CART BAR -->
+    <div id="floating-cart" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md bg-gradient-to-r from-gold to-gold-dark text-dark-bg p-4 rounded-2xl shadow-[0_10px_30px_rgba(197,168,128,0.3)] flex items-center justify-between transform scale-0 transition-all duration-300">
+        <div class="flex items-center gap-3">
+            <div class="bg-dark-bg text-gold w-10 h-10 rounded-xl flex items-center justify-center relative shadow-md">
+                <i class="fa-solid fa-basket-shopping"></i>
+                <span id="cart-badge-count" class="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold">0</span>
+            </div>
+            <div>
+                <p class="text-xs uppercase tracking-wider font-semibold text-dark-bg/80">Your Basket</p>
+                <p class="font-bold text-lg leading-none" id="cart-float-total">₹0</p>
+            </div>
+        </div>
+        <button onclick="toggleCartDrawer(true)" class="bg-dark-bg hover:bg-[#020203] text-white font-bold text-xs uppercase tracking-widest px-5 py-3 rounded-xl transition-all shadow-md active:scale-95">
+            View Order <i class="fa-solid fa-chevron-right ml-1 text-gold"></i>
+        </button>
+    </div>
+
+    <!-- CART SIDE DRAWER -->
+    <div id="cart-drawer-overlay" class="fixed inset-0 bg-dark-bg/85 backdrop-blur-md z-50 opacity-0 pointer-events-none transition-all duration-300" onclick="toggleCartDrawer(false)"></div>
+    <div id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-dark-card/90 backdrop-blur-xl border-l border-gold/15 z-50 transform translate-x-full transition-all duration-300 flex flex-col shadow-2xl">
+        <div class="p-5 border-b border-gold/10 flex items-center justify-between bg-dark-accent/60">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-utensils text-gold text-xl"></i>
+                <h3 class="font-serif text-xl font-bold text-white">Your Order</h3>
+            </div>
+            <button onclick="toggleCartDrawer(false)" class="text-gray-400 hover:text-white text-lg p-2 rounded-lg transition-all">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="flex-grow overflow-y-auto p-5 space-y-4" id="cart-items-container"></div>
+
+        <div class="p-5 border-t border-gold/10 bg-dark-accent/80 space-y-4">
+            <div class="space-y-2">
+                <div class="flex justify-between text-xs text-gray-400">
+                    <span>Base Amount</span>
+                    <span id="cart-base-total">₹0</span>
+                </div>
+                <div class="flex justify-between font-bold text-white text-lg">
+                    <span>Order Total</span>
+                    <span id="cart-grand-total" class="text-gold">₹0</span>
+                </div>
+            </div>
+
+            <button onclick="sendOrderViaWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-4 rounded-xl transition-all flex items-center justify-center gap-3 text-sm tracking-wider uppercase shadow-lg shadow-emerald-950/30 active:scale-95">
+                <i class="fa-brands fa-whatsapp text-lg"></i> Send Order on WhatsApp
+            </button>
+        </div>
+    </div>
+
+    <!-- PRODUCT MODAL -->
+    <div id="product-modal-overlay" class="fixed inset-0 bg-dark-bg/80 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-all duration-300 flex items-center justify-center p-4">
+        <div id="product-modal" class="bg-dark-card border border-gold/20 w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl transform scale-95 transition-all duration-300">
+            <div class="p-5 border-b border-gold/10 flex items-center justify-between bg-dark-accent">
+                <h3 id="modal-title" class="font-serif text-lg text-gold font-bold">Add Gourmet Dish</h3>
+                <button onclick="closeProductModal()" class="text-gray-400 hover:text-white p-2">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <form id="product-form" onsubmit="handleProductFormSubmit(event)" class="p-5 space-y-4">
+                <input type="hidden" id="form-product-id">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1 block">
+                        <label class="text-xs text-gold uppercase tracking-wider font-semibold block">Dish Name</label>
+                        <input type="text" id="form-product-name" required class="w-full bg-dark-accent border border-gray-700 focus:border-gold focus:outline-none rounded-lg p-2.5 text-sm text-white">
+                    </div>
+                    <div class="space-y-1 block">
+                        <label class="text-xs text-gold uppercase tracking-wider font-semibold block">Category</label>
+                        <select id="form-product-category" required class="w-full bg-dark-accent border border-gray-700 focus:border-gold focus:outline-none rounded-lg p-2.5 text-sm text-white">
+                            <option value="Tea & Coffee">Tea & Coffee</option>
+                            <option value="Momos">Momos</option>
+                            <option value="Pizza">Pizza</option>
+                            <option value="Burgers">Burgers</option>
+                            <option value="Sandwiches">Sandwiches</option>
+                            <option value="Noodles">Noodles</option>
+                            <option value="Rolls">Rolls</option>
+                            <option value="Fries & Petis">Fries & Petis</option>
+                            <option value="Mojitos">Mojitos</option>
+                            <option value="Desserts">Desserts</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1 block">
+                        <label class="text-xs text-gold uppercase tracking-wider font-semibold block">Price (₹)</label>
+                        <input type="number" id="form-product-price" required class="w-full bg-dark-accent border border-gray-700 focus:border-gold focus:outline-none rounded-lg p-2.5 text-sm text-white">
+                    </div>
+                    <div class="space-y-1 block">
+                        <label class="text-xs text-gold uppercase tracking-wider font-semibold block">Dietary Type</label>
+                        <select id="form-product-type" required class="w-full bg-dark-accent border border-gray-700 focus:border-gold focus:outline-none rounded-lg p-2.5 text-sm text-white">
+                            <option value="veg">Veg</option>
+                            <option value="non-veg">Non-Veg</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="space-y-1 block">
+                    <label class="text-xs text-gold uppercase tracking-wider font-semibold block">Image URL</label>
+                    <input type="url" id="form-product-img" required class="w-full bg-dark-accent border border-gray-700 focus:border-gold focus:outline-none rounded-lg p-2.5 text-sm text-white">
+                </div>
+
+                <div class="space-y-1 block">
+                    <label class="text-xs text-gold uppercase tracking-wider font-semibold block">Description</label>
+                    <textarea id="form-product-desc" rows="3" required class="w-full bg-dark-accent border border-gray-700 focus:border-gold focus:outline-none rounded-lg p-2.5 text-sm text-white"></textarea>
+                </div>
+
+                <div class="pt-4 flex justify-end gap-3 border-t border-gray-800">
+                    <button type="button" onclick="closeProductModal()" class="bg-gray-800 hover:bg-gray-700 text-gray-300 px-4 py-2 rounded-lg text-sm transition-all">Cancel</button>
+                    <button type="submit" class="bg-gold text-dark-bg font-bold px-5 py-2 rounded-lg text-sm hover:bg-gold-dark transition-all">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SCRIPT SECTION -->
+    <script>
+        const DEFAULT_PRODUCTS = [
+            // TEA & COFFEE
+            { id: '1', name: 'Normal Tea', category: 'Tea & Coffee', price: 13, type: 'veg', desc: 'Classic freshly brewed hot Indian milk tea.', img: 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=600&auto=format&fit=crop&q=80' },
+            { id: '2', name: 'Lemon Tea', category: 'Tea & Coffee', price: 19, type: 'veg', desc: 'Refreshing black tea infused with fresh lemon juice and honey.', img: 'https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?w=600&auto=format&fit=crop&q=80' },
+            { id: '3', name: 'Adrak Tea', category: 'Tea & Coffee', price: 25, type: 'veg', desc: 'Comforting milk tea brewed with crushed fresh ginger roots.', img: 'https://images.unsplash.com/photo-1594631252845-29fc45899479?w=600&auto=format&fit=crop&q=80' },
+            { id: '4', name: 'Kulhad Tea', category: 'Tea & Coffee', price: 25, type: 'veg', desc: 'Aromatic traditional tea served in an earthy clay kulhad.', img: 'https://images.unsplash.com/photo-1627886134591-68be40dfbc10?w=600&auto=format&fit=crop&q=80' },
+            { id: '5', name: 'Elaichi Tea', category: 'Tea & Coffee', price: 29, type: 'veg', desc: 'Fragrant milk tea infused with freshly crushed cardamom pods.', img: 'https://images.unsplash.com/photo-1561336313-0bd5e0b27ec8?w=600&auto=format&fit=crop&q=80' },
+            { id: '6', name: 'Hot Coffee', category: 'Tea & Coffee', price: 35, type: 'veg', desc: 'Classic creamy frothed warm coffee.', img: 'https://images.unsplash.com/photo-1541167760496-1628856ab772?w=600&auto=format&fit=crop&q=80' },
+            { id: '7', name: 'Chocolate Coffee', category: 'Tea & Coffee', price: 45, type: 'veg', desc: 'Warm coffee blended with rich premium chocolate syrup.', img: 'https://images.unsplash.com/photo-1578314675249-a6910f80cc4e?w=600&auto=format&fit=crop&q=80' },
+            { id: '8', name: 'Caramel Coffee', category: 'Tea & Coffee', price: 45, type: 'veg', desc: 'Espresso whipped with creamy buttery sweet caramel sauce.', img: 'https://images.unsplash.com/photo-1599398054066-846f28917f38?w=600&auto=format&fit=crop&q=80' },
+            { id: '9', name: 'Hazelnut Coffee', category: 'Tea & Coffee', price: 45, type: 'veg', desc: 'Hot aromatic coffee infused with classic hazelnut notes.', img: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=600&auto=format&fit=crop&q=80' },
+            { id: '10', name: 'Cold Coffee', category: 'Tea & Coffee', price: 69, type: 'veg', desc: 'Refreshing chilled blended sweet coffee served cold.', img: 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=600&auto=format&fit=crop&q=80' },
+            { id: '11', name: 'Kit Kat Cold Coffee', category: 'Tea & Coffee', price: 99, type: 'veg', desc: 'Thick blended cold coffee topped with crushed crunchy Kit Kat chunks.', img: 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=600&auto=format&fit=crop&q=80' },
+
+            // MOMOS
+            { id: '12', name: 'Steam Momos (Full)', category: 'Momos', price: 60, type: 'veg', desc: 'Delicate steamed vegetable dumplings served with spicy momos chutney.', img: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=600&auto=format&fit=crop&q=80' },
+            { id: '13', name: 'Steam Momos (Half)', category: 'Momos', price: 30, type: 'veg', desc: 'Steamed vegetable dumplings - half portion.', img: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=600&auto=format&fit=crop&q=80' },
+            { id: '14', name: 'Fry Momos (Full)', category: 'Momos', price: 70, type: 'veg', desc: 'Crispy deep-fried golden vegetable momos.', img: 'https://images.unsplash.com/photo-1625220194771-7ebedd0b4a27?w=600&auto=format&fit=crop&q=80' },
+            { id: '15', name: 'Fry Momos (Half)', category: 'Momos', price: 40, type: 'veg', desc: 'Crispy deep-fried golden vegetable momos - half portion.', img: 'https://images.unsplash.com/photo-1625220194771-7ebedd0b4a27?w=600&auto=format&fit=crop&q=80' },
+            { id: '16', name: 'Kurkure Momos (Full)', category: 'Momos', price: 80, type: 'veg', desc: 'Crunchy battered fried momos coated with crispy flakes.', img: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=600&auto=format&fit=crop&q=80' },
+            { id: '17', name: 'Kurkure Momos (Half)', category: 'Momos', price: 40, type: 'veg', desc: 'Crunchy battered fried momos coated with crispy flakes - half portion.', img: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=600&auto=format&fit=crop&q=80' },
+            { id: '18', name: 'Cheese Momos (Full)', category: 'Momos', price: 99, type: 'veg', desc: 'Melted cheese & vegetable filling inside soft steamed wrappers.', img: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=600&auto=format&fit=crop&q=80' },
+            { id: '19', name: 'Cheese Momos (Half)', category: 'Momos', price: 49, type: 'veg', desc: 'Melted cheese & vegetable filling inside soft steamed wrappers - half portion.', img: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=600&auto=format&fit=crop&q=80' },
+            { id: '20', name: 'Paneer Momos (Full)', category: 'Momos', price: 80, type: 'veg', desc: 'Savory dumplings filled with spiced grated paneer cottage cheese.', img: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=600&auto=format&fit=crop&q=80' },
+            { id: '21', name: 'Paneer Momos (Half)', category: 'Momos', price: 49, type: 'veg', desc: 'Savory dumplings filled with spiced grated paneer cottage cheese - half portion.', img: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=600&auto=format&fit=crop&q=80' },
+            { id: '22', name: 'Paneer Fry Momos (Full)', category: 'Momos', price: 90, type: 'veg', desc: 'Golden crispy deep-fried paneer-filled momos.', img: 'https://images.unsplash.com/photo-1625220194771-7ebedd0b4a27?w=600&auto=format&fit=crop&q=80' },
+            { id: '23', name: 'Paneer Fry Momos (Half)', category: 'Momos', price: 59, type: 'veg', desc: 'Golden crispy deep-fried paneer-filled momos - half portion.', img: 'https://images.unsplash.com/photo-1625220194771-7ebedd0b4a27?w=600&auto=format&fit=crop&q=80' },
+            { id: '24', name: 'Paneer Kurkure Momos (Full)', category: 'Momos', price: 99, type: 'veg', desc: 'Battered crunchy outer layer with rich paneer filling.', img: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=600&auto=format&fit=crop&q=80' },
+            { id: '25', name: 'Paneer Kurkure Momos (Half)', category: 'Momos', price: 60, type: 'veg', desc: 'Battered crunchy outer layer with rich paneer filling - half portion.', img: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=600&auto=format&fit=crop&q=80' },
+            { id: '26', name: 'Paneer Cheese Momos (Full)', category: 'Momos', price: 120, type: 'veg', desc: 'A premium blend of creamy cottage cheese and melted cheese filling.', img: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=600&auto=format&fit=crop&q=80' },
+            { id: '27', name: 'Paneer Cheese Momos (Half)', category: 'Momos', price: 80, type: 'veg', desc: 'A premium blend of creamy cottage cheese and melted cheese filling - half portion.', img: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=600&auto=format&fit=crop&q=80' },
+
+            // PIZZA
+            { id: '28', name: 'Margherita Pizza', category: 'Pizza', price: 99, type: 'veg', desc: 'Classic sourdough crust topped with premium tomato marinara and fresh mozzarella.', img: 'https://images.unsplash.com/photo-1604068549290-dea0e4a305ca?w=600&auto=format&fit=crop&q=80' },
+            { id: '29', name: 'Onion Pizza', category: 'Pizza', price: 99, type: 'veg', desc: 'Delicious toppings of crunchy sliced sweet onions and bubbly cheese.', img: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&auto=format&fit=crop&q=80' },
+            { id: '30', name: 'Paneer Pizza', category: 'Pizza', price: 149, type: 'veg', desc: 'Loaded with marinated cottage cheese (paneer) chunks, capsicum, and premium cheese.', img: 'https://images.unsplash.com/photo-1571066811602-71683a3f680d?w=600&auto=format&fit=crop&q=80' },
+            { id: '31', name: 'Sweet Corn Pizza', category: 'Pizza', price: 99, type: 'veg', desc: 'Sweet golden corn kernels layered with melting mozzarella cheese.', img: 'https://images.unsplash.com/photo-1571066811602-71683a3f680d?w=600&auto=format&fit=crop&q=80' },
+            { id: '32', name: 'Farmhouse Pizza (Small)', category: 'Pizza', price: 199, type: 'veg', desc: 'Loaded with fresh mushrooms, capsicum, tomatoes, and golden corn - Small Size.', img: 'https://images.unsplash.com/photo-1590947132387-155cc02f3212?w=600&auto=format&fit=crop&q=80' },
+            { id: '33', name: 'Farmhouse Pizza (Medium)', category: 'Pizza', price: 299, type: 'veg', desc: 'Loaded with fresh mushrooms, capsicum, tomatoes, and golden corn - Medium Size.', img: 'https://images.unsplash.com/photo-1590947132387-155cc02f3212?w=600&auto=format&fit=crop&q=80' },
+
+            // NOODLES
+            { id: '34', name: 'Veg Chaumin (Full)', category: 'Noodles', price: 80, type: 'veg', desc: 'Authentic street style wok-tossed noodles with fresh shredded vegetables.', img: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=600&auto=format&fit=crop&q=80' },
+            { id: '35', name: 'Veg Chaumin (Half)', category: 'Noodles', price: 40, type: 'veg', desc: 'Authentic street style wok-tossed noodles with fresh shredded vegetables - half portion.', img: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=600&auto=format&fit=crop&q=80' },
+            { id: '36', name: 'Hakka Noodles (Full)', category: 'Noodles', price: 99, type: 'veg', desc: 'Classic Chinese-style stir fried hakka noodles with crisp veggies.', img: 'https://images.unsplash.com/photo-1612927601601-6638404737ce?w=600&auto=format&fit=crop&q=80' },
+            { id: '37', name: 'Hakka Noodles (Half)', category: 'Noodles', price: 60, type: 'veg', desc: 'Classic Chinese-style stir fried hakka noodles with crisp veggies - half portion.', img: 'https://images.unsplash.com/photo-1612927601601-6638404737ce?w=600&auto=format&fit=crop&q=80' },
+            { id: '38', name: 'Schezwan Noodles (Full)', category: 'Noodles', price: 99, type: 'veg', desc: 'Fiery wok-tossed noodles in a rich garlic-rich Schezwan chilli sauce.', img: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=600&auto=format&fit=crop&q=80' },
+            { id: '39', name: 'Schezwan Noodles (Half)', category: 'Noodles', price: 60, type: 'veg', desc: 'Fiery wok-tossed noodles in a rich garlic-rich Schezwan chilli sauce - half portion.', img: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=600&auto=format&fit=crop&q=80' },
+            { id: '40', name: 'Garlic Noodles (Full)', category: 'Noodles', price: 120, type: 'veg', desc: 'Aromatic wok-tossed noodles packed with toasted garlic slivers.', img: 'https://images.unsplash.com/photo-1612927601601-6638404737ce?w=600&auto=format&fit=crop&q=80' },
+            { id: '41', name: 'Garlic Noodles (Half)', category: 'Noodles', price: 80, type: 'veg', desc: 'Aromatic wok-tossed noodles packed with toasted garlic slivers - half portion.', img: 'https://images.unsplash.com/photo-1612927601601-6638404737ce?w=600&auto=format&fit=crop&q=80' },
+
+            // MOJITOS
+            { id: '42', name: 'Curacao Mojito', category: 'Mojitos', price: 69, type: 'veg', desc: 'Stunning blue citrus refreshment with sweet curacao notes and fresh mint.', img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=600&auto=format&fit=crop&q=80' },
+            { id: '43', name: 'Mint Mojito', category: 'Mojitos', price: 69, type: 'veg', desc: 'Perfect blend of fresh mint leaves, lime juice, sparkling club soda, and ice.', img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=600&auto=format&fit=crop&q=80' },
+            { id: '44', name: 'Black Currant Mojito', category: 'Mojitos', price: 69, type: 'veg', desc: 'Sweet and tangy black currant reduction shaken with lime and sparkling soda.', img: 'https://images.unsplash.com/photo-1497534446932-c925b458314e?w=600&auto=format&fit=crop&q=80' },
+            { id: '45', name: 'Green Apple Mojito', category: 'Mojitos', price: 69, type: 'veg', desc: 'Crispy green apple syrup poured over crushed ice, mint, and fresh lime.', img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=600&auto=format&fit=crop&q=80' },
+            { id: '46', name: 'Water Melon Mojito', category: 'Mojitos', price: 69, type: 'veg', desc: 'Ultra-cooling fresh watermelon splash with bubbly soda and muddled mint leaves.', img: 'https://images.unsplash.com/photo-1497534446932-c925b458314e?w=600&auto=format&fit=crop&q=80' },
+            { id: '47', name: 'Mango Mojito', category: 'Mojitos', price: 69, type: 'veg', desc: 'Tropical mango twist with dynamic lime citrus and sweet mint leaves.', img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=600&auto=format&fit=crop&q=80' },
+            { id: '48', name: 'Red Rose Mojito', category: 'Mojitos', price: 69, type: 'veg', desc: 'Unique fragrant rose essence layered with sweet syrup and mint refreshment.', img: 'https://images.unsplash.com/photo-1497534446932-c925b458314e?w=600&auto=format&fit=crop&q=80' },
+            { id: '49', name: 'Strawberry Mojito', category: 'Mojitos', price: 69, type: 'veg', desc: 'Fruity strawberry puree muddled with sweet mint and premium lime soda.', img: 'https://images.unsplash.com/photo-1497534446932-c925b458314e?w=600&auto=format&fit=crop&q=80' },
+            { id: '50', name: 'Bubble Gum Mojito', category: 'Mojitos', price: 69, type: 'veg', desc: 'Fun sweet bubble gum flavor syrup blended with citrus soda and mint leaves.', img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=600&auto=format&fit=crop&q=80' },
+
+            // ROLLS
+            { id: '51', name: 'Veggie Roll (Full)', category: 'Rolls', price: 60, type: 'veg', desc: 'Soft paratha rolled with seasoned mixed vegetables and premium sauces.', img: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=600&auto=format&fit=crop&q=80' },
+            { id: '52', name: 'Veggie Roll (Half)', category: 'Rolls', price: 30, type: 'veg', desc: 'Soft paratha rolled with seasoned mixed vegetables - half portion.', img: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=600&auto=format&fit=crop&q=80' },
+            { id: '53', name: 'Paneer Roll (Full)', category: 'Rolls', price: 80, type: 'veg', desc: 'Delicious roll packed with marinated spiced paneer cubes and sliced onions.', img: 'https://images.unsplash.com/photo-1601050690597-df056fb4ce78?w=600&auto=format&fit=crop&q=80' },
+            { id: '54', name: 'Paneer Roll (Half)', category: 'Rolls', price: 50, type: 'veg', desc: 'Delicious roll packed with marinated spiced paneer cubes - half portion.', img: 'https://images.unsplash.com/photo-1601050690597-df056fb4ce78?w=600&auto=format&fit=crop&q=80' },
+            { id: '55', name: 'Cheese Roll (Full)', category: 'Rolls', price: 99, type: 'veg', desc: 'Stuffed paratha wrap oozing with liquid cheese and roasted vegetables.', img: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=600&auto=format&fit=crop&q=80' },
+            { id: '56', name: 'Cheese Roll (Half)', category: 'Rolls', price: 60, type: 'veg', desc: 'Stuffed paratha wrap oozing with liquid cheese - half portion.', img: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=600&auto=format&fit=crop&q=80' },
+
+            // FRIES & PETIS
+            { id: '57', name: 'Plain Salted Fries', category: 'Fries & Petis', price: 49, type: 'veg', desc: 'Classic crispy golden potato French fries lightly salted.', img: 'https://images.unsplash.com/photo-1576107232684-1279f390859f?w=600&auto=format&fit=crop&q=80' },
+            { id: '58', name: 'Peri Peri Fries', category: 'Fries & Petis', price: 59, type: 'veg', desc: 'Crispy golden potato fries tossed with hot and spicy peri-peri mix.', img: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600&auto=format&fit=crop&q=80' },
+            { id: '59', name: 'Cheese Fries', category: 'Fries & Petis', price: 99, type: 'veg', desc: 'Crispy classic fries covered in rich bubbling cheddar cheese sauce.', img: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600&auto=format&fit=crop&q=80' },
+            { id: '60', name: 'Mayonnaise Fries', category: 'Fries & Petis', price: 99, type: 'veg', desc: 'Golden potato fries drizzled heavily with smooth premium mayonnaise.', img: 'https://images.unsplash.com/photo-1576107232684-1279f390859f?w=600&auto=format&fit=crop&q=80' },
+            { id: '61', name: 'Cheese Balls (8P)', category: 'Fries & Petis', price: 60, type: 'veg', desc: 'Crispy deep-fried breaded potato balls with a melted cheese center (8 Pieces).', img: 'https://images.unsplash.com/photo-1541532713592-79a0317b6b77?w=600&auto=format&fit=crop&q=80' },
+            { id: '62', name: 'Allo Petis', category: 'Fries & Petis', price: 20, type: 'veg', desc: 'Crispy flaky puff pastry filled with spiced potato masala.', img: 'https://images.unsplash.com/photo-1601050690597-df056fb4ce78?w=600&auto=format&fit=crop&q=80' },
+            { id: '63', name: 'Paneer Petis', category: 'Fries & Petis', price: 30, type: 'veg', desc: 'Savory baked flaky puff pastry with spiced cottage cheese filling.', img: 'https://images.unsplash.com/photo-1601050690597-df056fb4ce78?w=600&auto=format&fit=crop&q=80' },
+            { id: '64', name: 'Cheese Petis', category: 'Fries & Petis', price: 30, type: 'veg', desc: 'Baked puff pastry packed with creamy spiced cheese filling.', img: 'https://images.unsplash.com/photo-1601050690597-df056fb4ce78?w=600&auto=format&fit=crop&q=80' },
+
+            // SANDWICHES
+            { id: '65', name: 'Veggie Sandwich', category: 'Sandwiches', price: 89, type: 'veg', desc: 'Classic toasted bread slices with cucumber, tomato, potato, and mint chutney.', img: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600&auto=format&fit=crop&q=80' },
+            { id: '66', name: 'Cheese Sandwich', category: 'Sandwiches', price: 119, type: 'veg', desc: 'Perfectly grilled sandwich filled with premium melting processed cheese.', img: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600&auto=format&fit=crop&q=80' },
+            { id: '67', name: 'Paneer Sandwich', category: 'Sandwiches', price: 119, type: 'veg', desc: 'Spiced cottage cheese (paneer) filling sandwiched inside crispy toasted bread.', img: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600&auto=format&fit=crop&q=80' },
+            { id: '68', name: 'Makhani Sandwich', category: 'Sandwiches', price: 129, type: 'veg', desc: 'Toasted bread filled with paneer cooked in a rich, buttery makhani gravy.', img: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600&auto=format&fit=crop&q=80' },
+            { id: '69', name: 'Cheese Garlic Sandwich', category: 'Sandwiches', price: 129, type: 'veg', desc: 'Zesty garlic-infused bread with an overflow of melting hot cheese.', img: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600&auto=format&fit=crop&q=80' },
+
+            // BURGERS
+            { id: '70', name: 'Crispy Veggies Burger', category: 'Burgers', price: 45, type: 'veg', desc: 'Crispy golden fried mixed-vegetable patty in a soft sesame bun with sauce.', img: 'https://images.unsplash.com/photo-1508737027454-e6454ef45afd?w=600&auto=format&fit=crop&q=80' },
+            { id: '71', name: 'Chilli Cheese Burger', category: 'Burgers', price: 69, type: 'veg', desc: 'Spicy chili-fused cheese slice resting on a crispy vegetable patty.', img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&auto=format&fit=crop&q=80' },
+            { id: '72', name: 'Paneer King Burger', category: 'Burgers', price: 69, type: 'veg', desc: 'A royal thick slice of crispy batter-fried paneer inside soft burger buns.', img: 'https://images.unsplash.com/photo-1508737027454-e6454ef45afd?w=600&auto=format&fit=crop&q=80' },
+            { id: '73', name: 'Makhani Burger', category: 'Burgers', price: 99, type: 'veg', desc: 'Gourmet vegetable patty covered in rich signature buttery cream-makhani gravy.', img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&auto=format&fit=crop&q=80' },
+            { id: '74', name: 'Extra Loaded Burger (Double Tikki)', category: 'Burgers', price: 110, type: 'veg', desc: 'Giant double-patty layered burger loaded with fresh salad slices and cheese.', img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&auto=format&fit=crop&q=80' },
+
+            // DESSERTS & EXTRAS
+            { id: '75', name: 'Icecream (Vanilla)', category: 'Desserts', price: 60, type: 'veg', desc: 'Classic smooth creamy vanilla extract scoop.', img: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=600&auto=format&fit=crop&q=80' },
+            { id: '76', name: 'Icecream (Chocolate)', category: 'Desserts', price: 60, type: 'veg', desc: 'Decadent cocoa rich milk chocolate scoop.', img: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=600&auto=format&fit=crop&q=80' },
+            { id: '77', name: 'Icecream (Strawberry)', category: 'Desserts', price: 60, type: 'veg', desc: 'Sweet strawberry puree cream scoop.', img: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=600&auto=format&fit=crop&q=80' },
+            { id: '78', name: 'Icecream (Mango)', category: 'Desserts', price: 60, type: 'veg', desc: 'Lush tropical mango cream scoop.', img: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=600&auto=format&fit=crop&q=80' },
+            { id: '79', name: 'Icecream (Coffee)', category: 'Desserts', price: 60, type: 'veg', desc: 'Creamy roasted espresso flavored scoop.', img: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=600&auto=format&fit=crop&q=80' },
+            { id: '80', name: 'Icecream (Butterscotch)', category: 'Desserts', price: 60, type: 'veg', desc: 'Creamy caramelized butterscotch crunch scoop.', img: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=600&auto=format&fit=crop&q=80' },
+            { id: '81', name: 'Cold Drink', category: 'Desserts', price: 40, type: 'veg', desc: 'Chilled soft drink / carbonated soda of your choice.', img: 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=600&auto=format&fit=crop&q=80' }
+        ];
+
+        let products = [];
+        let cart = [];
+        let selectedCategory = 'All';
+        let currentTable = null;
+        let isAdminView = false;
+        let currentAdminTab = 'menu';
+
+        // READ-ONLY NPoint Cloud Endpoint Configuration
+        const CENTRAL_DB_URL = "https://api.npoint.io/1bb939e0ae95ed417b7d";
+        let masterMenuLoaded = false;
+        let npointProducts = [];
+
+        // Minifies product object key names and compresses long Unsplash image URLs to slash data length
+        function minifyProduct(p) {
+            let min = {};
+            if (p.id !== undefined) min.id = String(p.id);
+            if (p.name !== undefined) min.n = p.name;
+            if (p.category !== undefined) min.c = p.category;
+            if (p.price !== undefined) min.p = Number(p.price);
+            if (p.type !== undefined) min.t = p.type;
+            if (p.img !== undefined) {
+                let imgUrl = p.img;
+                if (imgUrl.startsWith("https://images.unsplash.com/")) {
+                    imgUrl = imgUrl.replace("https://images.unsplash.com/", "U:");
+                }
+                min.i = imgUrl;
+            }
+            if (p.desc !== undefined) min.d = p.desc;
+            return min;
+        }
+
+        function expandProduct(min) {
+            let p = {};
+            if (min.id !== undefined) p.id = String(min.id);
+            if (min.n !== undefined) p.name = min.n;
+            if (min.c !== undefined) p.category = min.c;
+            if (min.p !== undefined) p.price = Number(min.p);
+            if (min.type !== undefined) p.type = min.t;
+            if (min.i !== undefined) {
+                let imgUrl = min.i;
+                if (imgUrl.startsWith("U:")) {
+                    imgUrl = imgUrl.replace("U:", "https://images.unsplash.com/");
+                }
+                p.img = imgUrl;
+            }
+            if (min.d !== undefined) p.desc = min.d;
+            return p;
+        }
+
+        // 100% Native URL-Encoded JSON Sync
+        function encodeDelta(deltaObj) {
+            try {
+                return encodeURIComponent(JSON.stringify(deltaObj));
+            } catch (e) {
+                console.error("Delta encoding failure:", e);
+                return "";
+            }
+        }
+
+        function decodeDelta(urlEncodedStr) {
+            try {
+                return JSON.parse(decodeURIComponent(urlEncodedStr));
+            } catch (e) {
+                try {
+                    return JSON.parse(urlEncodedStr);
+                } catch (err) {
+                    console.error("Delta decoding failure:", err);
+                    return null;
+                }
+            }
+        }
+
+        // Global Toast Notification Helper
+        function showToast(message, isSuccess = true) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            const toastIcon = document.getElementById('toast-icon');
+            if (!toast || !toastMsg || !toastIcon) {
+                // Inline Fallback toast element creation if dynamic element not in DOM
+                let fallbackToast = document.getElementById('toast');
+                if (!fallbackToast) {
+                    const div = document.createElement('div');
+                    div.id = 'toast';
+                    div.className = "fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-full flex items-center gap-2 shadow-xl transition-all duration-300 translate-y-12 opacity-0 pointer-events-none text-xs font-semibold uppercase tracking-widest";
+                    div.innerHTML = `<i id="toast-icon" class="text-sm"></i> <span id="toast-msg"></span>`;
+                    document.body.appendChild(div);
+                }
+            }
+
+            const activeToast = document.getElementById('toast');
+            const activeMsg = document.getElementById('toast-msg');
+            const activeIcon = document.getElementById('toast-icon');
+
+            activeMsg.innerText = message;
+            if (isSuccess) {
+                activeToast.classList.remove('bg-red-500', 'text-white');
+                activeToast.classList.add('bg-gold', 'text-dark-bg');
+                activeIcon.className = "fa-solid fa-circle-check";
+            } else {
+                activeToast.classList.remove('bg-gold', 'text-dark-bg');
+                activeToast.classList.add('bg-red-500', 'text-white');
+                activeIcon.className = "fa-solid fa-circle-exclamation";
+            }
+
+            activeToast.classList.remove('translate-y-12', 'opacity-0', 'pointer-events-none');
+            
+            setTimeout(() => {
+                activeToast.classList.add('translate-y-12', 'opacity-0', 'pointer-events-none');
+            }, 2500);
+        }
+
+        window.onload = function() {
+            fetchMasterMenuAndRender();
+        };
+
+        // Master Menu Fetcher - Read Only API Handler
+        function fetchMasterMenuAndRender() {
+            fetch(CENTRAL_DB_URL)
+            .then(res => {
+                if (res.ok) return res.json();
+                throw new Error("Unable to read public Npoint master template");
+            })
+            .then(resData => {
+                if (resData && Array.isArray(resData.menu)) {
+                    npointProducts = resData.menu;
+                    masterMenuLoaded = true;
+                } else if (resData && Array.isArray(resData)) {
+                    npointProducts = resData;
+                    masterMenuLoaded = true;
+                }
+            })
+            .catch(err => {
+                console.warn("NPoint fetch failed. Running local-first default database fallback.", err);
+                npointProducts = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+                masterMenuLoaded = false;
+            })
+            .finally(() => {
+                try {
+                    detectTableAndMergeMenu();
+                    applyGlobalLogo(); 
+                    renderCategoryTabs();
+                    renderCustomerProducts();
+                    updateCartUI();
+                    generateQrCodesWithRetry(); 
+                } catch (e) {
+                    console.error("Critical rendering blocked:", e);
+                }
+            });
+        }
+
+        // Reads table number and applies URL-embedded modifications safely
+        function detectTableAndMergeMenu() {
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                let table = urlParams.get('table');
+                let deltaStr = urlParams.get('delta');
+                let logoUrl = urlParams.get('logo');
+
+                if (logoUrl) {
+                    localStorage.setItem('amshi_cafe_logo_url', logoUrl);
+                }
+
+                const badge = document.getElementById('table-badge');
+                const badgeVal = document.getElementById('table-number-val');
+                const lockBtn = document.getElementById('admin-lock-btn');
+
+                if (table && parseInt(table) >= 1 && parseInt(table) <= 10) {
+                    currentTable = parseInt(table);
+                    localStorage.setItem('amshi_cafe_table', currentTable);
+                    
+                    if (badge && badgeVal) {
+                        badge.classList.remove('hidden');
+                        badge.classList.add('flex');
+                        badgeVal.innerText = currentTable;
+                    }
+                    if (lockBtn) lockBtn.classList.add('hidden');
+                } else {
+                    localStorage.removeItem('amshi_cafe_table');
+                    currentTable = null;
+                    if (badge) badge.classList.add('hidden');
+                    if (lockBtn) lockBtn.classList.remove('hidden');
+                }
+
+                let activeProducts = masterMenuLoaded ? JSON.parse(JSON.stringify(npointProducts)) : JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+
+                if (deltaStr) {
+                    const delta = decodeDelta(deltaStr);
+                    if (delta) {
+                        if (Array.isArray(delta.d)) {
+                            activeProducts = activeProducts.filter(p => p && !delta.d.includes(String(p.id)));
+                        }
+                        if (Array.isArray(delta.m)) {
+                            delta.m.forEach(modMin => {
+                                const mod = expandProduct(modMin);
+                                const match = activeProducts.find(p => p && String(p.id) === String(mod.id));
+                                if (match) {
+                                    Object.assign(match, mod);
+                                }
+                            });
+                        }
+                        if (Array.isArray(delta.a)) {
+                            const expandedAdditions = delta.a.map(min => expandProduct(min));
+                            activeProducts = [...expandedAdditions, ...activeProducts];
+                        }
+                        localStorage.setItem('amshi_cafe_products', JSON.stringify(activeProducts));
+                    }
+                } else if (table) {
+                    localStorage.setItem('amshi_cafe_products', JSON.stringify(activeProducts));
+                } else {
+                    const saved = localStorage.getItem('amshi_cafe_products');
+                    if (saved && saved !== "undefined" && saved !== "null") {
+                        try {
+                            activeProducts = JSON.parse(saved);
+                        } catch (e) {
+                            // Keep default / master menu
+                        }
+                    }
+                }
+
+                products = activeProducts.filter(p => p !== null && p !== undefined);
+            } catch (err) {
+                console.error("Initialization process caught error:", err);
+                products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+            }
+        }
+
+        // Compiles ONLY modified values (Delta) with strict type safety against Master menu
+        function compileMenuDelta() {
+            try {
+                const masterBase = masterMenuLoaded ? JSON.parse(JSON.stringify(npointProducts)) : JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+
+                const added = products
+                    .filter(p => p && !masterBase.some(dp => String(dp.id) === String(p.id)))
+                    .map(p => minifyProduct(p));
+                
+                const modified = [];
+
+                products.forEach(p => {
+                    if (!p) return;
+                    const dp = masterBase.find(dep => String(dep.id) === String(p.id));
+                    if (!dp) return; 
+                    
+                    let diffObj = {};
+                    let isChanged = false;
+                    
+                    if (p.name !== dp.name) { diffObj.n = p.name; isChanged = true; }
+                    if (Number(p.price) !== Number(dp.price)) { diffObj.p = Number(p.price); isChanged = true; } 
+                    if (p.type !== dp.type) { diffObj.t = p.type; isChanged = true; }
+                    if (p.img !== dp.img) { 
+                        let imgUrl = p.img;
+                        if (imgUrl.startsWith("https://images.unsplash.com/")) {
+                            imgUrl = imgUrl.replace("https://images.unsplash.com/", "U:");
+                        }
+                        diffObj.i = imgUrl; 
+                        isChanged = true; 
+                    }
+                    if (p.desc !== dp.desc) { diffObj.d = p.desc; isChanged = true; }
+                    
+                    if (isChanged) {
+                        diffObj.id = String(p.id);
+                        modified.push(diffObj);
+                    }
+                });
+
+                const deletedIds = masterBase.filter(dp => dp && !products.some(p => p && String(p.id) === String(dp.id))).map(dp => String(dp.id));
+
+                return {
+                    a: added,      
+                    m: modified,   
+                    d: deletedIds  
+                };
+            } catch (err) {
+                console.error("Delta compilation error:", err);
+                return { a: [], m: [], d: [] };
+            }
+        }
+
+        // Auto-Retry Loader for QR Library
+        function generateQrCodesWithRetry(retries = 5) {
+            if (typeof QRious !== 'undefined') {
+                generateQrCodes();
+            } else if (retries > 0) {
+                setTimeout(() => generateQrCodesWithRetry(retries - 1), 500);
+            } else {
+                generateQrCodes(); 
+            }
+        }
+
+        // Generates QR Code images locally via canvas
+        function generateQrCodes() {
+            try {
+                const grid = document.getElementById('qr-codes-grid');
+                if (!grid) return;
+                grid.innerHTML = '';
+
+                const baseUri = window.location.href.split('?')[0]; 
+                
+                const delta = compileMenuDelta();
+                const deltaStr = encodeDelta(delta);
+                const hasModifications = delta.a.length > 0 || delta.m.length > 0 || delta.d.length > 0;
+
+                const savedLogoUrl = localStorage.getItem('amshi_cafe_logo_url');
+
+                for (let i = 1; i <= 10; i++) {
+                    let targetLink = `${baseUri}?table=${i}`;
+                    
+                    if (hasModifications && deltaStr) {
+                        targetLink += `&delta=${encodeURIComponent(deltaStr)}`;
+                    }
+                    if (savedLogoUrl) {
+                        targetLink += `&logo=${encodeURIComponent(savedLogoUrl)}`;
+                    }
+                    
+                    let qrImageUri = "";
+                    
+                    if (typeof QRious !== 'undefined') {
+                        const canvas = document.createElement('canvas');
+                        new QRious({
+                            element: canvas,
+                            value: targetLink,
+                            size: 400,
+                            level: 'L' 
+                        });
+                        qrImageUri = canvas.toDataURL('image/png');
+                    } else {
+                        qrImageUri = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(targetLink)}`;
+                    }
+
+                    grid.innerHTML += `
+                        <div class="bg-dark-card border border-gold/10 hover:border-gold/30 rounded-2xl p-6 flex flex-col items-center justify-between text-center space-y-4 transition-all shadow-md">
+                            <div>
+                                <span class="text-xs text-gold font-bold uppercase tracking-widest">AMSHI CAFE</span>
+                                <h4 class="font-serif text-lg font-bold text-white mt-1">Table ${i}</h4>
+                            </div>
+                            
+                            <div class="bg-white p-4 rounded-2xl border border-gold/15 shadow-inner">
+                                <img src="${qrImageUri}" alt="Table ${i} QR" class="w-64 h-64 mx-auto object-contain">
+                            </div>
+                            
+                            <div class="text-[9px] text-gray-500 bg-black/40 p-2 rounded-lg w-full overflow-hidden text-ellipsis whitespace-nowrap" title="${targetLink}">
+                                <strong>Link:</strong> ${targetLink}
+                            </div>
+                            
+                            <div class="w-full space-y-2">
+                                <button onclick="copyToClipboard('${targetLink}')" class="w-full bg-dark-accent border border-gray-700 hover:border-gold text-gray-300 hover:text-gold text-xs font-semibold py-2 px-4 rounded-lg transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-regular fa-copy"></i> Copy Table Link
+                                </button>
+                                <a href="${qrImageUri}" download="Table_${i}_QR.png" class="w-full bg-gold hover:bg-gold-dark text-dark-bg text-xs font-bold py-2 px-4 rounded-lg transition-all flex items-center justify-center gap-2 shadow-lg shadow-gold/10">
+                                    <i class="fa-solid fa-download"></i> Download QR
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                console.error("QR Code grid rendering stopped:", err);
+            }
+        }
+
+        // CUSTOM BRANDING LOGO CONTROLLER
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (file.size > 1.5 * 1024 * 1024) {
+                showToast("Logo must be under 1.5MB for fast loading", false);
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const base64Data = e.target.result;
+                localStorage.setItem('amshi_cafe_logo_file', base64Data);
+                applyGlobalLogo();
+                showToast("Brand logo uploaded successfully!", true);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleLogoUrlInput(url) {
+            const cleanUrl = url.trim();
+            if (cleanUrl) {
+                localStorage.setItem('amshi_cafe_logo_url', cleanUrl);
+            } else {
+                localStorage.removeItem('amshi_cafe_logo_url');
+            }
+            applyGlobalLogo();
+            generateQrCodesWithRetry(); 
+        }
+
+        function applyGlobalLogo() {
+            try {
+                const savedLogo = localStorage.getItem('amshi_cafe_logo_file') || localStorage.getItem('amshi_cafe_logo_url');
+                const container = document.getElementById('header-logo-container');
+                if (!container) return;
+
+                if (savedLogo) {
+                    container.innerHTML = `
+                        <img src="${savedLogo}" alt="Amshi Cafe" class="h-9 md:h-11 object-contain cursor-pointer transition-all hover:scale-105" title="Click to login" onclick="promptAdminLogin()">
+                    `;
+                } else {
+                    container.innerHTML = `
+                        <span id="text-logo" class="font-serif text-lg md:text-xl font-bold tracking-widest text-gold cursor-pointer" title="Click to login" onclick="promptAdminLogin()">
+                            AMSHI CAFE
+                        </span>
+                    `;
+                }
+                
+                const urlInput = document.getElementById('admin-logo-url-input');
+                if (urlInput) {
+                    urlInput.value = localStorage.getItem('amshi_cafe_logo_url') || '';
+                }
+            } catch (e) {
+                console.error("Logo applying caught error:", e);
+            }
+        }
+
+        function removeLogo() {
+            localStorage.removeItem('amshi_cafe_logo_file');
+            localStorage.removeItem('amshi_cafe_logo_url');
+            
+            const fileInput = document.getElementById('admin-logo-file');
+            const urlInput = document.getElementById('admin-logo-url-input');
+            if (fileInput) fileInput.value = '';
+            if (urlInput) urlInput.value = '';
+
+            applyGlobalLogo();
+            generateQrCodesWithRetry();
+            showToast("Reverted to standard text logo", true);
+        }
+
+        // Direct layout toggle bypass trigger
+        function promptAdminLogin() {
+            const pass = prompt("Enter Password to Access Control Panel:");
+            if (pass === "amshi123") {
+                showToast("Admin authenticated", true);
+                isAdminView = false; 
+                toggleAdminView();  
+            } else if (pass !== null) {
+                showToast("Invalid Credentials", false);
+            }
+        }
+
+        function adminLogout() {
+            if (confirm("Are you sure you want to exit the admin console?")) {
+                const pnlBtn = document.getElementById('admin-panel-btn');
+                if (pnlBtn) pnlBtn.classList.add('hidden');
+                
+                const lockBtn = document.getElementById('admin-lock-btn');
+                if (lockBtn) lockBtn.classList.remove('hidden');
+                
+                if (isAdminView) {
+                    toggleAdminView();
+                }
+                showToast("Logged out successfully");
+            }
+        }
+
+        function renderCategoryTabs() {
+            try {
+                const categories = ['Tea & Coffee', 'Momos', 'Pizza', 'Burgers', 'Sandwiches', 'Noodles', 'Rolls', 'Fries & Petis', 'Mojitos', 'Desserts'];
+                const container = document.getElementById('category-tabs');
+                if (!container) return;
+                container.innerHTML = '';
+                
+                categories.forEach(cat => {
+                    container.innerHTML += `
+                        <button onclick="selectCategory('${cat}')" class="category-tab flex-shrink-0 border border-gold/15 hover:border-gold/50 text-gray-300 hover:text-gold px-5 py-2 rounded-full text-xs tracking-wider uppercase transition-all duration-300 hover:shadow-[0_0_10px_rgba(197,168,128,0.15)]">
+                            ${cat}
+                        </button>
+                    `;
+                });
+            } catch (err) {
+                console.error("Category tab loading failed:", err);
+            }
+        }
+
+        function selectCategory(cat) {
+            selectedCategory = cat;
+            const allTabs = document.querySelectorAll('.category-tab');
+            allTabs.forEach(tab => {
+                if (tab.innerText.trim().toLowerCase() === cat.toLowerCase() || (cat === 'All' && tab.innerText.trim().toLowerCase() === 'all items')) {
+                    tab.classList.add('bg-gold', 'text-dark-bg', 'font-extrabold', 'shadow-[0_0_15px_rgba(197,168,128,0.3)]');
+                    tab.classList.remove('border', 'border-gold/15', 'text-gray-300');
+                } else {
+                    tab.classList.remove('bg-gold', 'text-dark-bg', 'font-extrabold', 'shadow-[0_0_15px_rgba(197,168,128,0.3)]');
+                    tab.classList.add('border', 'border-gold/15', 'text-gray-300');
+                }
+            });
+            filterProducts();
+        }
+
+        function filterProducts() {
+            try {
+                const searchQuery = document.getElementById('search-input').value.toLowerCase();
+                const grid = document.getElementById('products-grid');
+                const emptyState = document.getElementById('empty-search');
+                if (!grid || !emptyState) return;
+                
+                let filtered = products.filter(p => {
+                    if (!p) return false;
+                    const matchesCategory = (selectedCategory === 'All' || p.category === selectedCategory);
+                    const matchesSearch = p.name.toLowerCase().includes(searchQuery) || 
+                                          p.desc.toLowerCase().includes(searchQuery) || 
+                                          p.category.toLowerCase().includes(searchQuery);
+                    return matchesCategory && matchesSearch;
+                });
+
+                if (filtered.length === 0) {
+                    grid.classList.add('hidden');
+                    emptyState.classList.remove('hidden');
+                } else {
+                    grid.classList.remove('hidden');
+                    emptyState.classList.add('hidden');
+                    renderCustomerProducts(filtered);
+                }
+            } catch (err) {
+                console.error("Searching/Filtering process hit error:", err);
+            }
+        }
+
+        function renderCustomerProducts(productsList = products) {
+            try {
+                const grid = document.getElementById('products-grid');
+                if (!grid) return;
+                grid.innerHTML = '';
+
+                let listToRender = productsList;
+                if (productsList === products && selectedCategory !== 'All') {
+                    listToRender = products.filter(p => p && p.category === selectedCategory);
+                }
+
+                listToRender.forEach(p => {
+                    if (!p) return;
+                    const cartItem = cart.find(item => item && String(item.id) === String(p.id));
+                    const qty = cartItem ? cartItem.quantity : 0;
+                    
+                    const badgeMarkup = p.type === 'veg' 
+                        ? `<div class="flex items-center gap-1.5 border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 rounded text-[10px] text-emerald-400 font-bold uppercase tracking-wider">
+                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Veg
+                           </div>`
+                        : `<div class="flex items-center gap-1.5 border border-red-500/30 bg-red-500/10 px-2.5 py-0.5 rounded text-[10px] text-red-400 font-bold uppercase tracking-wider">
+                             <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Non-Veg
+                       </div>`;
+
+                    const actionButtonMarkup = qty > 0 
+                        ? `<div class="flex items-center bg-gold rounded-xl p-1 text-dark-bg font-bold shadow-md animate-scale">
+                             <button onclick="updateCartQuantity('${p.id}', -1)" class="w-8 h-8 flex items-center justify-center hover:bg-gold-dark/20 rounded-lg transition-all active:scale-95"><i class="fa-solid fa-minus"></i></button>
+                             <span class="w-8 text-center text-sm">${qty}</span>
+                             <button onclick="updateCartQuantity('${p.id}', 1)" class="w-8 h-8 flex items-center justify-center hover:bg-gold-dark/20 rounded-lg transition-all active:scale-95"><i class="fa-solid fa-plus"></i></button>
+                           </div>`
+                        : `<button onclick="addToCart('${p.id}')" class="w-full bg-dark-accent border border-gold/10 hover:border-gold hover:bg-gold hover:text-dark-bg text-gold font-bold py-2.5 px-4 rounded-xl text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 shadow-[0_4px_15px_rgba(0,0,0,0.3)] hover:shadow-[0_0_15px_rgba(197,168,128,0.2)] active:scale-95 active:translate-y-0.5">
+                             <i class="fa-solid fa-plus text-[10px]"></i> Add to Cart
+                           </button>`;
+
+                    grid.innerHTML += `
+                        <div class="fade-in card-3d bg-dark-card border border-gold/5 hover:border-gold/30 rounded-2xl overflow-hidden group flex flex-col justify-between shadow-lg transform duration-500">
+                            <div class="relative overflow-hidden h-52 md:h-56 bg-dark-accent">
+                                <img src="${p.img || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&auto=format&fit=crop&q=80'}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-90 group-hover:opacity-100" loading="lazy">
+                                <div class="absolute inset-0 bg-gradient-to-t from-dark-card via-transparent to-transparent"></div>
+                                <div class="absolute top-4 right-4 z-10">${badgeMarkup}</div>
+                            </div>
+                            
+                            <div class="p-5 flex-grow flex flex-col justify-between gap-5 bg-gradient-to-b from-dark-card to-dark-accent/40">
+                                <div class="space-y-2" style="transform: translateZ(20px);">
+                                    <div class="flex justify-between items-start gap-2">
+                                        <h3 class="font-serif text-lg font-bold text-white group-hover:text-gold transition-colors duration-300">${p.name}</h3>
+                                        <span class="font-bold text-gold text-lg">₹${p.price}</span>
+                                    </div>
+                                    <p class="text-xs text-gray-400 leading-relaxed line-clamp-2">${p.desc}</p>
+                                </div>
+                                <div class="pt-1" style="transform: translateZ(30px);">${actionButtonMarkup}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+            } catch (err) {
+                console.error("Main customers grid render failed:", err);
+            }
+        }
+
+        function addToCart(productId) {
+            try {
+                const prod = products.find(p => p && String(p.id) === String(productId));
+                if (!prod) {
+                    showToast("Dish not found", false);
+                    return;
+                }
+
+                const existing = cart.find(item => item && String(item.id) === String(productId));
+                if (existing) {
+                    existing.quantity += 1;
+                } else {
+                    cart.push({ ...prod, quantity: 1 });
+                }
+                
+                showToast(`Added ${prod.name} to basket`);
+                updateCartUI();
+                renderCustomerProducts();
+            } catch (err) {
+                console.error("Critical error adding to selection basket:", err);
+            }
+        }
+
+        function updateCartQuantity(productId, change) {
+            try {
+                const item = cart.find(item => item && String(item.id) === String(productId));
+                if (!item) return;
+
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    cart = cart.filter(i => i && String(i.id) !== String(productId));
+                    showToast(`Item removed`);
+                }
+                
+                updateCartUI();
+                renderCustomerProducts();
+            } catch (err) {
+                console.error("Cart quantity update process failure:", err);
+            }
+        }
+
+        function updateCartUI() {
+            try {
+                const cartItemsContainer = document.getElementById('cart-items-container');
+                const cartBadgeCount = document.getElementById('cart-badge-count');
+                const cartFloatTotal = document.getElementById('cart-float-total');
+                const cartBaseTotal = document.getElementById('cart-base-total');
+                const cartGrandTotal = document.getElementById('cart-grand-total');
+                const floatingCart = document.getElementById('floating-cart');
+
+                if (!cartItemsContainer || !floatingCart) return;
+
+                if (cart.length === 0) {
+                    floatingCart.classList.add('scale-0');
+                    floatingCart.classList.remove('scale-100');
+                    
+                    cartItemsContainer.innerHTML = `
+                        <div class="flex flex-col items-center justify-center py-20 text-center space-y-4">
+                            <i class="fa-solid fa-basket-shopping text-gold/20 text-6xl"></i>
+                            <p class="text-gray-400 text-sm font-medium">Your basket is empty</p>
+                        </div>
+                    `;
+                    
+                    if (cartBadgeCount) cartBadgeCount.innerText = '0';
+                    if (cartFloatTotal) cartFloatTotal.innerText = '₹0';
+                    if (cartBaseTotal) cartBaseTotal.innerText = '₹0';
+                    if (cartGrandTotal) cartGrandTotal.innerText = '₹0';
+                    return;
+                }
+
+                floatingCart.classList.remove('scale-0');
+                floatingCart.classList.add('scale-100');
+
+                cartItemsContainer.innerHTML = '';
+                let total = 0;
+                let totalItems = 0;
+
+                cart.forEach(item => {
+                    if (!item) return;
+                    total += item.price * item.quantity;
+                    totalItems += item.quantity;
+
+                    cartItemsContainer.innerHTML += `
+                        <div class="flex gap-4 bg-dark-accent/50 p-3 rounded-xl border border-gray-800 hover:border-gold/10 transition-all">
+                            <img src="${item.img || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&auto=format&fit=crop&q=80'}" alt="${item.name}" class="w-16 h-16 object-cover rounded-lg bg-dark-accent">
+                            <div class="flex-grow flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-start gap-1">
+                                        <h4 class="text-xs font-semibold text-white line-clamp-1">${item.name}</h4>
+                                        <span class="text-xs font-bold text-gold">₹${item.price * item.quantity}</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between mt-2">
+                                    <span class="text-[10px] uppercase text-gray-500 tracking-wider">Quantity</span>
+                                    <div class="flex items-center bg-dark-accent border border-gray-700 rounded-lg p-0.5 text-white">
+                                        <button onclick="updateCartQuantity('${item.id}', -1)" class="w-6 h-6 flex items-center justify-center hover:bg-white/5 rounded text-xs transition-all"><i class="fa-solid fa-minus text-gray-400"></i></button>
+                                        <span class="w-6 text-center text-xs font-bold">${item.quantity}</span>
+                                        <button onclick="updateCartQuantity('${item.id}', 1)" class="w-6 h-6 flex items-center justify-center hover:bg-white/5 rounded text-xs transition-all"><i class="fa-solid fa-plus text-gray-400"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                if (cartBadgeCount) cartBadgeCount.innerText = totalItems;
+                if (cartFloatTotal) cartFloatTotal.innerText = `₹${total}`;
+                if (cartBaseTotal) cartBaseTotal.innerText = `₹${total}`;
+                if (cartGrandTotal) cartGrandTotal.innerText = `₹${total}`;
+            } catch (err) {
+                console.error("Cart DOM layout mapping failed:", err);
+            }
+        }
+
+        function toggleCartDrawer(open) {
+            const overlay = document.getElementById('cart-drawer-overlay');
+            const drawer = document.getElementById('cart-drawer');
+            if (!overlay || !drawer) return;
+
+            if (open) {
+                overlay.classList.remove('opacity-0', 'pointer-events-none');
+                drawer.classList.remove('translate-x-full');
+            } else {
+                overlay.classList.add('opacity-0', 'pointer-events-none');
+                drawer.classList.add('translate-x-full');
+            }
+        }
+
+        function sendOrderViaWhatsApp() {
+            try {
+                if (cart.length === 0) return;
+
+                let orderText = `🍽️ *NEW ORDER*\n\n`;
+                
+                if (currentTable) {
+                    orderText += `*Table Number:* ${currentTable}\n\n`;
+                } else {
+                    orderText += `*Table Number:* Not Specified (Takeaway)\n\n`;
+                }
+
+                orderText += `*Items:*\n`;
+                let totalAmount = 0;
+
+                cart.forEach(item => {
+                    if (!item) return;
+                    const subTotal = item.price * item.quantity;
+                    totalAmount += subTotal;
+                    orderText += `${item.name} x${item.quantity} = ₹${subTotal}\n`;
+                });
+
+                orderText += `\n----------------\n\n`;
+                orderText += `*Total Amount:* ₹${totalAmount}\n\n`;
+                orderText += `Please prepare my order.`;
+
+                const encodedText = encodeURIComponent(orderText);
+                const whatsappUrl = `https://wa.me/916299386787?text=${encodedText}`;
+                
+                window.open(whatsappUrl, '_blank');
+            } catch (err) {
+                console.error("WhatsApp formatting fail:", err);
+            }
+        }
+
+        function toggleAdminView() {
+            isAdminView = !isAdminView;
+            
+            const customerView = document.getElementById('customer-view');
+            const adminView = document.getElementById('admin-view');
+            const floatingCart = document.getElementById('floating-cart');
+
+            if (isAdminView) {
+                if (customerView) customerView.classList.add('hidden');
+                if (adminView) adminView.classList.remove('hidden');
+                if (floatingCart) floatingCart.classList.add('scale-0');
+                renderAdminProducts();
+                applyGlobalLogo(); 
+            } else {
+                if (customerView) customerView.classList.remove('hidden');
+                if (adminView) adminView.classList.add('hidden');
+                if (floatingCart && cart.length > 0) {
+                    floatingCart.classList.remove('scale-0');
+                }
+                renderCustomerProducts();
+            }
+        }
+
+        function switchAdminTab(tabName) {
+            currentAdminTab = tabName;
+            const menuTab = document.getElementById('admin-menu-tab');
+            const qrTab = document.getElementById('admin-qr-tab');
+            const btnMenu = document.getElementById('btn-admin-menu');
+            const btnQr = document.getElementById('btn-admin-qr');
+
+            if (!menuTab || !qrTab || !btnMenu || !btnQr) return;
+
+            if (tabName === 'menu') {
+                menuTab.classList.remove('hidden');
+                qrTab.classList.add('hidden');
+                btnMenu.className = "admin-tab active border-b-2 border-gold text-gold font-semibold px-6 py-3 text-sm tracking-wide";
+                btnQr.className = "admin-tab border-b-2 border-transparent text-gray-400 hover:text-white px-6 py-3 text-sm tracking-wide transition-all";
+                renderAdminProducts();
+            } else {
+                menuTab.classList.add('hidden');
+                qrTab.classList.remove('hidden');
+                btnQr.className = "admin-tab active border-b-2 border-gold text-gold font-semibold px-6 py-3 text-sm tracking-wide";
+                btnMenu.className = "admin-tab border-b-2 border-transparent text-gray-400 hover:text-white px-6 py-3 text-sm tracking-wide transition-all";
+                generateQrCodesWithRetry(); 
+            }
+        }
+
+        function renderAdminProducts() {
+            try {
+                const tbody = document.getElementById('admin-table-body');
+                if (!tbody) return;
+                tbody.innerHTML = '';
+
+                products.forEach(p => {
+                    if (!p) return;
+                    const badgeClass = p.type === 'veg' 
+                        ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400' 
+                        : 'border-red-500/30 bg-red-500/10 text-red-400';
+
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-dark-accent/40 transition-colors">
+                            <td class="p-4 flex items-center gap-3">
+                                <img src="${p.img || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&auto=format&fit=crop&q=80'}" alt="${p.name}" class="w-12 h-12 object-cover rounded-lg bg-dark-accent">
+                                <div>
+                                    <h4 class="font-semibold text-white">${p.name}</h4>
+                                    <p class="text-xs text-gray-500 line-clamp-1 max-w-[280px]">${p.desc}</p>
+                                </div>
+                            </td>
+                            <td class="p-4 text-xs font-semibold text-gray-400">${p.category}</td>
+                            <td class="p-4">
+                                <span class="inline-block border px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${badgeClass}">
+                                    ${p.type}
+                                </span>
+                            </td>
+                            <td class="p-4 font-bold text-white text-right">₹${p.price}</td>
+                            <td class="p-4 text-center">
+                                <div class="flex items-center justify-center gap-2">
+                                    <button onclick="openProductModal('${p.id}')" class="p-2 text-gold hover:bg-gold/10 rounded-lg transition-all" title="Edit Price & Details">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                    </button>
+                                    <button onclick="deleteProduct('${p.id}')" class="p-2 text-red-400 hover:bg-red-500/10 rounded-lg transition-all" title="Delete">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+            } catch (err) {
+                console.error("Admin products table failed to map:", err);
+            }
+        }
+
+        function deleteProduct(productId) {
+            if (confirm("Are you sure you want to remove this dish?")) {
+                products = products.filter(p => p && String(p.id) !== String(productId));
+                localStorage.setItem('amshi_cafe_products', JSON.stringify(products));
+                renderAdminProducts();
+                generateQrCodesWithRetry(); 
+                showToast("Product deleted successfully", true);
+            }
+        }
+
+        function openProductModal(productId = null) {
+            const modalOverlay = document.getElementById('product-modal-overlay');
+            const form = document.getElementById('product-form');
+            const title = document.getElementById('modal-title');
+            
+            if (!modalOverlay || !form || !title) return;
+            form.reset();
+
+            if (productId) {
+                title.innerText = "Edit Price & Details";
+                const p = products.find(prod => prod && String(prod.id) === String(productId));
+                if (p) {
+                    document.getElementById('form-product-id').value = p.id;
+                    document.getElementById('form-product-name').value = p.name;
+                    document.getElementById('form-product-category').value = p.category;
+                    document.getElementById('form-product-price').value = p.price;
+                    document.getElementById('form-product-type').value = p.type;
+                    document.getElementById('form-product-img').value = p.img;
+                    document.getElementById('form-product-desc').value = p.desc;
+                }
+            } else {
+                title.innerText = "Add Gourmet Dish";
+                document.getElementById('form-product-id').value = '';
+            }
+
+            modalOverlay.classList.remove('opacity-0', 'pointer-events-none');
+            const pModal = document.getElementById('product-modal');
+            if (pModal) pModal.classList.remove('scale-95');
+        }
+
+        function closeProductModal() {
+            const modalOverlay = document.getElementById('product-modal-overlay');
+            const pModal = document.getElementById('product-modal');
+            if (modalOverlay) modalOverlay.classList.add('opacity-0', 'pointer-events-none');
+            if (pModal) pModal.classList.add('scale-95');
+        }
+
+        function handleProductFormSubmit(event) {
+            event.preventDefault();
+            
+            const id = document.getElementById('form-product-id').value;
+            const name = document.getElementById('form-product-name').value;
+            const category = document.getElementById('form-product-category').value;
+            const price = parseInt(document.getElementById('form-product-price').value) || 0;
+            const type = document.getElementById('form-product-type').value;
+            const img = document.getElementById('form-product-img').value;
+            const desc = document.getElementById('form-product-desc').value;
+
+            if (id) {
+                const index = products.findIndex(p => p && String(p.id) === String(id));
+                if (index !== -1) {
+                    products[index] = { id, name, category, price, type, img, desc };
+                    showToast("Dish modified successfully", true);
+                }
+            } else {
+                const newId = Date.now().toString();
+                products.unshift({ id: newId, name, category, price, type, img, desc });
+                showToast("Dish added successfully", true);
+            }
+
+            localStorage.setItem('amshi_cafe_products', JSON.stringify(products));
+            closeProductModal();
+            renderAdminProducts();
+            generateQrCodesWithRetry(); 
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast("URL copied successfully", true);
+            }).catch(err => {
+                showToast("Failed to copy link", false);
+            });
+        }
+    </script>
+</body>
+</html>
